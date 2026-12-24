@@ -1,0 +1,161 @@
+@import "tailwindcss";
+
+@theme {
+  --color-navy: #07172F;
+  --color-navy-light: #0E2547;
+  --color-gold: #E9B936;
+  --color-gold-hover: #D4A526;
+  --color-canvas: #FFFFFF;
+  --color-surface: #F3F4F6;
+  --font-display: "Playfair Display", Georgia, serif;
+  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    font-size: 16.5px;
+    scroll-behavior: smooth;
+    background-color: #FFFFFF;
+    color: #07172F;
+  }
+
+  @media (min-width: 1024px) {
+    html {
+      font-size: 17px;
+    }
+  }
+
+  h1, h2, h3, .font-display {
+    font-family: var(--font-display);
+  }
+
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+@keyframes fadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(22px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes pageEnter {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes heroZoom {
+  0% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.06);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes goldPulseRing {
+  0% {
+    box-shadow: 0 0 0 0 rgba(233, 185, 54, 0.48);
+  }
+  70% {
+    box-shadow: 0 0 0 14px rgba(233, 185, 54, 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(233, 185, 54, 0);
+  }
+}
+
+@keyframes shimmerLine {
+  0% {
+    transform: translateX(-100%) skewX(-20deg);
+  }
+  100% {
+    transform: translateX(220%) skewX(-20deg);
+  }
+}
+
+.animate-fade-up {
+  animation: fadeUp 0.8s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-fade-up-delay-1 {
+  animation: fadeUp 0.8s cubic-bezier(0.22, 1, 0.36, 1) 0.12s both;
+}
+
+.animate-fade-up-delay-2 {
+  animation: fadeUp 0.8s cubic-bezier(0.22, 1, 0.36, 1) 0.24s both;
+}
+
+.animate-fade-up-delay-3 {
+  animation: fadeUp 0.8s cubic-bezier(0.22, 1, 0.36, 1) 0.36s both;
+}
+
+.animate-page-enter {
+  animation: pageEnter 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-hero-zoom {
+  animation: heroZoom 22s ease-in-out infinite;
+  will-change: transform;
+}
+
+.animate-whatsapp-pulse {
+  animation: goldPulseRing 2.6s ease-out infinite;
+}
+
+.btn-gold-shine {
+  position: relative;
+  overflow: hidden;
+}
+
+.btn-gold-shine::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  width: 45%;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255, 255, 255, 0.42),
+    transparent
+  );
+  transform: translateX(-140%) skewX(-20deg);
+  pointer-events: none;
+}
+
+.btn-gold-shine:hover::after {
+  animation: shimmerLine 0.75s ease forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-fade-up,
+  .animate-fade-up-delay-1,
+  .animate-fade-up-delay-2,
+  .animate-fade-up-delay-3,
+  .animate-page-enter,
+  .animate-hero-zoom,
+  .animate-whatsapp-pulse {
+    animation: none !important;
+  }
+
+  .btn-gold-shine::after {
+    display: none;
+  }
+}

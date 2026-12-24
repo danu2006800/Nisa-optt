@@ -1,0 +1,397 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Core primitives
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwnerEmail() {
+      return isVerifiedUser() && request.auth.token.email == 'd23006801@gmail.com';
+    }
+
+    function isAdmin() {
+      return isVerifiedUser() && (
+        isOwnerEmail() ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    // Validation blueprint: Product
+    function isValidProduct(data) {
+      return data.keys().hasAll([
+          'name',
+          'category',
+          'subcategory',
+          'price',
+          'description',
+          'imageUrl',
+          'available',
+          'createdBy',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'name',
+          'category',
+          'subcategory',
+          'price',
+          'description',
+          'imageUrl',
+          'storagePath',
+          'available',
+          'isSample',
+          'createdBy',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.name is string && data.name.size() >= 2 && data.name.size() <= 120
+        && data.category is string && (data.category == 'spectacles' || data.category == 'sunglasses')
+        && data.subcategory is string && data.subcategory.size() >= 2 && data.subcategory.size() <= 60
+        && (data.price is int || data.price is float) && data.price >= 0 && data.price <= 1000000
+        && data.description is string && data.description.size() <= 1500
+        && data.imageUrl is string && data.imageUrl.size() <= 2000
+        && (!('storagePath' in data) || (data.storagePath is string && data.storagePath.size() <= 500))
+        && data.available is bool
+        && (!('isSample' in data) || data.isSample is bool)
+        && data.createdBy is string && data.createdBy.size() >= 1 && data.createdBy.size() <= 128
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // Validation blueprint: Appointment
+    function isValidAppointment(data) {
+      return data.keys().hasAll([
+          'customerName',
+          'phone',
+          'preferredDate',
+          'preferredTime',
+          'message',
+          'status',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'customerName',
+          'phone',
+          'preferredDate',
+          'preferredTime',
+          'message',
+          'status',
+          'userId',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.customerName is string && data.customerName.size() >= 2 && data.customerName.size() <= 100
+        && data.phone is string && data.phone.size() >= 7 && data.phone.size() <= 20
+        && data.preferredDate is string && data.preferredDate.size() >= 8 && data.preferredDate.size() <= 30
+        && data.preferredTime is string && data.preferredTime.size() >= 2 && data.preferredTime.size() <= 40
+        && data.message is string && data.message.size() <= 1000
+        && data.status is string && (data.status == 'pending' || data.status == 'confirmed' || data.status == 'completed')
+        && (!('userId' in data) || (data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128))
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // Validation blueprint: Contact Enquiry
+    function isValidContactEnquiry(data) {
+      return data.keys().hasAll([
+          'name',
+          'phone',
+          'message',
+          'status',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'name',
+          'phone',
+          'message',
+          'status',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.name is string && data.name.size() >= 2 && data.name.size() <= 100
+        && data.phone is string && data.phone.size() >= 7 && data.phone.size() <= 20
+        && data.message is string && data.message.size() >= 3 && data.message.size() <= 1200
+        && data.status is string && (data.status == 'new' || data.status == 'reviewed')
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // Validation blueprint: Store Settings
+    function isValidStoreSettings(data) {
+      return data.keys().hasAll([
+          'businessName',
+          'address',
+          'phone',
+          'whatsappNumber',
+          'email',
+          'openingHours',
+          'instagramUrl',
+          'facebookUrl',
+          'googleMapsUrl',
+          'logoUrl',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'businessName',
+          'address',
+          'phone',
+          'whatsappNumber',
+          'email',
+          'openingHours',
+          'instagramUrl',
+          'facebookUrl',
+          'googleMapsUrl',
+          'logoUrl',
+          'storefrontPhotoUrl',
+          'displayWallPhotoUrl',
+          'eyeExamPhotoUrl',
+          'updatedAt'
+        ])
+        && data.businessName is string && data.businessName.size() >= 2 && data.businessName.size() <= 100
+        && data.address is string && data.address.size() >= 5 && data.address.size() <= 300
+        && data.phone is string && data.phone.size() <= 30
+        && data.whatsappNumber is string && data.whatsappNumber.size() <= 25
+        && data.email is string && data.email.size() <= 120
+        && data.openingHours is string && data.openingHours.size() <= 300
+        && data.instagramUrl is string && data.instagramUrl.size() <= 300
+        && data.facebookUrl is string && data.facebookUrl.size() <= 300
+        && data.googleMapsUrl is string && data.googleMapsUrl.size() <= 500
+        && data.logoUrl is string && data.logoUrl.size() <= 2000
+        && (!('storefrontPhotoUrl' in data) || (data.storefrontPhotoUrl is string && data.storefrontPhotoUrl.size() <= 2000))
+        && (!('displayWallPhotoUrl' in data) || (data.displayWallPhotoUrl is string && data.displayWallPhotoUrl.size() <= 2000))
+        && (!('eyeExamPhotoUrl' in data) || (data.eyeExamPhotoUrl is string && data.eyeExamPhotoUrl.size() <= 2000))
+        && data.updatedAt is timestamp;
+    }
+
+    // Validation blueprint: CustomerProfile
+    function isValidCustomerProfile(data, userId) {
+      return data.keys().hasAll(['uid', 'fullName', 'email', 'phone', 'role', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['uid', 'fullName', 'email', 'phone', 'role', 'createdAt', 'updatedAt'])
+        && data.uid is string && data.uid == userId && data.uid.size() >= 1 && data.uid.size() <= 128
+        && data.fullName is string && data.fullName.size() >= 2 && data.fullName.size() <= 100
+        && data.email is string && data.email.size() >= 3 && data.email.size() <= 120
+        && data.phone is string && data.phone.size() <= 20
+        && data.role is string && data.role == 'customer'
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // Validation blueprint: WishlistItem
+    function isValidWishlistItem(data, productId) {
+      return data.keys().hasAll(['productId', 'name', 'category', 'subcategory', 'price', 'imageUrl', 'addedAt'])
+        && data.keys().hasOnly(['productId', 'name', 'category', 'subcategory', 'price', 'imageUrl', 'description', 'isSample', 'addedAt'])
+        && data.productId is string && data.productId == productId && data.productId.size() >= 1 && data.productId.size() <= 128
+        && data.name is string && data.name.size() >= 2 && data.name.size() <= 120
+        && data.category is string && (data.category == 'spectacles' || data.category == 'sunglasses')
+        && data.subcategory is string && data.subcategory.size() >= 2 && data.subcategory.size() <= 60
+        && (data.price is int || data.price is float) && data.price >= 0 && data.price <= 1000000
+        && data.imageUrl is string && data.imageUrl.size() <= 2000
+        && (!('description' in data) || (data.description is string && data.description.size() <= 1500))
+        && (!('isSample' in data) || data.isSample is bool)
+        && data.addedAt is timestamp;
+    }
+
+    // Validation blueprint: Admin user doc
+    function isValidAdminUser(data) {
+      return data.keys().hasAll(['email', 'role', 'addedAt'])
+        && data.keys().hasOnly(['email', 'role', 'addedAt'])
+        && data.email is string && data.email.size() >= 3 && data.email.size() <= 120
+        && data.role is string && data.role == 'admin'
+        && data.addedAt is timestamp;
+    }
+
+    // /products/{productId}
+    match /products/{productId} {
+      allow get: if isValidId(productId) && (existing().available == true || isAdmin());
+      allow list: if resource.data.available == true || isAdmin();
+      allow create: if isAdmin()
+        && isValidId(productId)
+        && isValidProduct(incoming())
+        && incoming().createdBy == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidProduct(incoming())
+        && isAdmin()
+        && isValidId(productId)
+        && incoming().createdBy == existing().createdBy
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'name',
+          'category',
+          'subcategory',
+          'price',
+          'description',
+          'imageUrl',
+          'storagePath',
+          'available',
+          'isSample',
+          'updatedAt'
+        ]);
+      allow delete: if isAdmin() && isValidId(productId);
+    }
+
+    // /appointments/{appointmentId} (PII isolated to admins & owning customer; public create-only)
+    match /appointments/{appointmentId} {
+      allow get: if isValidId(appointmentId) && (
+        isAdmin() ||
+        (isSignedIn() && 'userId' in existing() && existing().userId == request.auth.uid)
+      );
+      allow list: if isAdmin() || (
+        isSignedIn() && resource.data.userId == request.auth.uid
+      );
+      allow create: if isValidId(appointmentId)
+        && isValidAppointment(incoming())
+        && incoming().status == 'pending'
+        && (!('userId' in incoming()) || (isSignedIn() && incoming().userId == request.auth.uid))
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidAppointment(incoming())
+        && isAdmin()
+        && isValidId(appointmentId)
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'status',
+          'updatedAt'
+        ]);
+      allow delete: if isAdmin() && isValidId(appointmentId);
+    }
+
+    // /enquiries/{enquiryId} (PII isolated to admins; public create-only)
+    match /enquiries/{enquiryId} {
+      allow get: if isAdmin() && isValidId(enquiryId);
+      allow list: if isAdmin();
+      allow create: if isValidId(enquiryId)
+        && isValidContactEnquiry(incoming())
+        && incoming().status == 'new'
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidContactEnquiry(incoming())
+        && isAdmin()
+        && isValidId(enquiryId)
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'status',
+          'updatedAt'
+        ]);
+      allow delete: if isAdmin() && isValidId(enquiryId);
+    }
+
+    // /settings/{settingId} (single 'store' document publicly readable)
+    match /settings/{settingId} {
+      allow get: if isValidId(settingId) && settingId == 'store';
+      allow list: if false;
+      allow create: if isAdmin()
+        && isValidId(settingId)
+        && settingId == 'store'
+        && isValidStoreSettings(incoming())
+        && incoming().updatedAt == request.time;
+      allow update: if isValidStoreSettings(incoming())
+        && isAdmin()
+        && isValidId(settingId)
+        && settingId == 'store'
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'businessName',
+          'address',
+          'phone',
+          'whatsappNumber',
+          'email',
+          'openingHours',
+          'instagramUrl',
+          'facebookUrl',
+          'googleMapsUrl',
+          'logoUrl',
+          'storefrontPhotoUrl',
+          'displayWallPhotoUrl',
+          'eyeExamPhotoUrl',
+          'updatedAt'
+        ]);
+      allow delete: if isAdmin() && isValidId(settingId);
+    }
+
+    // /customers/{userId} (strictly private customer profile; role locked to 'customer')
+    match /customers/{userId} {
+      allow get: if isValidId(userId) && isSignedIn() && request.auth.uid == userId;
+      allow list: if false;
+      allow create: if isValidId(userId)
+        && isSignedIn()
+        && request.auth.uid == userId
+        && isValidCustomerProfile(incoming(), userId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(userId)
+        && isSignedIn()
+        && request.auth.uid == userId
+        && isValidCustomerProfile(incoming(), userId)
+        && incoming().uid == existing().uid
+        && incoming().email == existing().email
+        && incoming().role == existing().role
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'fullName',
+          'phone',
+          'updatedAt'
+        ]);
+      allow delete: if false;
+
+      // /customers/{userId}/wishlist/{productId} (owner-only saved favourites)
+      match /wishlist/{productId} {
+        allow get: if isValidId(userId) && isValidId(productId) && isSignedIn() && request.auth.uid == userId;
+        allow list: if isValidId(userId) && isSignedIn() && request.auth.uid == userId;
+        allow create: if isValidId(userId)
+          && isValidId(productId)
+          && isSignedIn()
+          && request.auth.uid == userId
+          && isValidWishlistItem(incoming(), productId)
+          && incoming().addedAt == request.time;
+        allow update: if false;
+        allow delete: if isValidId(userId) && isValidId(productId) && isSignedIn() && request.auth.uid == userId;
+      }
+    }
+
+    // /admins/{adminId}
+    match /admins/{adminId} {
+      allow get: if isValidId(adminId) && isVerifiedUser() && (request.auth.uid == adminId || isAdmin());
+      allow list: if isAdmin();
+      allow create: if isOwnerEmail()
+        && isValidId(adminId)
+        && isValidAdminUser(incoming())
+        && incoming().addedAt == request.time;
+      allow update: if isValidAdminUser(incoming())
+        && isOwnerEmail()
+        && isValidId(adminId)
+        && incoming().addedAt == existing().addedAt
+        && incoming().diff(existing()).affectedKeys().hasOnly(['email', 'role']);
+      allow delete: if isOwnerEmail() && isValidId(adminId);
+    }
+  }
+}

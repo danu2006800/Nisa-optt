@@ -1,0 +1,6 @@
+{
+  "name": "Nisa Optics",
+  "description": "Official business website and admin catalogue platform for Nisa Optics, Trombay, Mumbai — spectacles, sunglasses, eye examination appointments, and WhatsApp enquiries.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

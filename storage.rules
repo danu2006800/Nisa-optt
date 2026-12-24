@@ -1,0 +1,47 @@
+rules_version = '2';
+
+service firebase.storage {
+  match /b/{bucket}/o {
+    // Helper: verified admin check matching Nisa Optics Firestore database
+    function isVerifiedAdmin() {
+      return request.auth != null
+        && request.auth.token.email_verified == true
+        && (
+          request.auth.token.email == 'd23006801@gmail.com'
+          || firestore.exists(/databases/ai-studio-16649edb-e9dd-4e55-bf17-bbdd4d015954/documents/admins/$(request.auth.uid))
+        );
+    }
+
+    function isValidImageUpload() {
+      return request.resource.size > 0
+        && request.resource.size <= 5 * 1024 * 1024
+        && request.resource.contentType.matches('image/(jpeg|jpg|png|webp)');
+    }
+
+    // Product photography (public read, admin write/delete only)
+    match /products/{fileName} {
+      allow read: if true;
+      allow create, update: if isVerifiedAdmin() && isValidImageUpload();
+      allow delete: if isVerifiedAdmin();
+    }
+
+    // Official store logo (public read, admin write/delete only)
+    match /branding/{fileName} {
+      allow read: if true;
+      allow create, update: if isVerifiedAdmin() && isValidImageUpload();
+      allow delete: if isVerifiedAdmin();
+    }
+
+    // Store photographs for About Us page (public read, admin write/delete only)
+    match /store/{fileName} {
+      allow read: if true;
+      allow create, update: if isVerifiedAdmin() && isValidImageUpload();
+      allow delete: if isVerifiedAdmin();
+    }
+
+    // Deny all other storage paths
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+  }
+}

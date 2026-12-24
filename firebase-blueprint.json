@@ -1,0 +1,371 @@
+{
+  "entities": {
+    "Product": {
+      "title": "Product",
+      "description": "An eyewear product (spectacles or sunglasses) managed by Nisa Optics administrators.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "Display name of the frame or sunglasses.",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "category": {
+          "type": "string",
+          "description": "Primary product catalogue category.",
+          "enum": ["spectacles", "sunglasses"]
+        },
+        "subcategory": {
+          "type": "string",
+          "description": "Subcategory label within spectacles or sunglasses.",
+          "minLength": 2,
+          "maxLength": 60
+        },
+        "price": {
+          "type": "number",
+          "description": "Product price in Indian Rupees (INR)."
+        },
+        "description": {
+          "type": "string",
+          "description": "Detailed frame, lens, and fit description.",
+          "maxLength": 1500
+        },
+        "imageUrl": {
+          "type": "string",
+          "description": "Public URL to the product photograph stored in Firebase Storage or asset path.",
+          "maxLength": 2000
+        },
+        "storagePath": {
+          "type": "string",
+          "description": "Firebase Storage object path used for replacing or deleting uploaded photos.",
+          "maxLength": 500
+        },
+        "available": {
+          "type": "boolean",
+          "description": "Whether the product is publicly visible as available."
+        },
+        "isSample": {
+          "type": "boolean",
+          "description": "Marks temporary sample products loaded for initial preview."
+        },
+        "createdBy": {
+          "type": "string",
+          "description": "UID of the administrator who created the product.",
+          "maxLength": 128
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the product was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the product was last updated."
+        }
+      },
+      "required": ["name", "category", "subcategory", "price", "description", "imageUrl", "available", "createdBy", "createdAt", "updatedAt"]
+    },
+    "Appointment": {
+      "title": "Appointment",
+      "description": "Customer eye testing appointment enquiry submitted from the public website.",
+      "type": "object",
+      "properties": {
+        "customerName": {
+          "type": "string",
+          "description": "Full name of the customer requesting an eye test.",
+          "minLength": 2,
+          "maxLength": 100
+        },
+        "phone": {
+          "type": "string",
+          "description": "Customer phone number for appointment confirmation.",
+          "minLength": 7,
+          "maxLength": 20
+        },
+        "preferredDate": {
+          "type": "string",
+          "description": "Requested appointment date (YYYY-MM-DD).",
+          "minLength": 8,
+          "maxLength": 30
+        },
+        "preferredTime": {
+          "type": "string",
+          "description": "Requested time window or slot.",
+          "minLength": 2,
+          "maxLength": 40
+        },
+        "message": {
+          "type": "string",
+          "description": "Optional additional note from the customer.",
+          "maxLength": 1000
+        },
+        "status": {
+          "type": "string",
+          "description": "Current workflow state of the appointment enquiry.",
+          "enum": ["pending", "confirmed", "completed"]
+        },
+        "userId": {
+          "type": "string",
+          "description": "Optional Firebase Auth UID of the logged-in customer who submitted the appointment.",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the enquiry was submitted."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the enquiry was last updated."
+        }
+      },
+      "required": ["customerName", "phone", "preferredDate", "preferredTime", "message", "status", "createdAt", "updatedAt"]
+    },
+    "ContactEnquiry": {
+      "title": "ContactEnquiry",
+      "description": "General customer enquiry submitted via the Contact Us page.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "Sender full name.",
+          "minLength": 2,
+          "maxLength": 100
+        },
+        "phone": {
+          "type": "string",
+          "description": "Sender phone number.",
+          "minLength": 7,
+          "maxLength": 20
+        },
+        "message": {
+          "type": "string",
+          "description": "Enquiry message text.",
+          "minLength": 3,
+          "maxLength": 1200
+        },
+        "status": {
+          "type": "string",
+          "description": "Review status of the enquiry.",
+          "enum": ["new", "reviewed"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when submitted."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when last updated."
+        }
+      },
+      "required": ["name", "phone", "message", "status", "createdAt", "updatedAt"]
+    },
+    "StoreSettings": {
+      "title": "StoreSettings",
+      "description": "Configurable public business contact details, hours, social links, and official logo URL for Nisa Optics.",
+      "type": "object",
+      "properties": {
+        "businessName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100
+        },
+        "address": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 300
+        },
+        "phone": {
+          "type": "string",
+          "maxLength": 30
+        },
+        "whatsappNumber": {
+          "type": "string",
+          "maxLength": 25
+        },
+        "email": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "openingHours": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "instagramUrl": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "facebookUrl": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "googleMapsUrl": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "logoUrl": {
+          "type": "string",
+          "maxLength": 2000
+        },
+        "storefrontPhotoUrl": {
+          "type": "string",
+          "maxLength": 2000
+        },
+        "displayWallPhotoUrl": {
+          "type": "string",
+          "maxLength": 2000
+        },
+        "eyeExamPhotoUrl": {
+          "type": "string",
+          "maxLength": 2000
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["businessName", "address", "phone", "whatsappNumber", "email", "openingHours", "instagramUrl", "facebookUrl", "googleMapsUrl", "logoUrl", "updatedAt"]
+    },
+    "CustomerProfile": {
+      "title": "CustomerProfile",
+      "description": "Private customer profile stored strictly for storefront account, wishlist, and appointment history. Never grants admin privileges.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "fullName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100
+        },
+        "email": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 120
+        },
+        "phone": {
+          "type": "string",
+          "maxLength": 20
+        },
+        "role": {
+          "type": "string",
+          "enum": ["customer"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "fullName", "email", "phone", "role", "createdAt", "updatedAt"]
+    },
+    "WishlistItem": {
+      "title": "WishlistItem",
+      "description": "A customer's saved favourite eyewear product.",
+      "type": "object",
+      "properties": {
+        "productId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "name": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "category": {
+          "type": "string",
+          "enum": ["spectacles", "sunglasses"]
+        },
+        "subcategory": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 60
+        },
+        "price": {
+          "type": "number"
+        },
+        "imageUrl": {
+          "type": "string",
+          "maxLength": 2000
+        },
+        "description": {
+          "type": "string",
+          "maxLength": 1500
+        },
+        "isSample": {
+          "type": "boolean"
+        },
+        "addedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["productId", "name", "category", "subcategory", "price", "imageUrl", "addedAt"]
+    },
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Authorized administrator registry entry.",
+      "type": "object",
+      "properties": {
+        "email": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 120
+        },
+        "role": {
+          "type": "string",
+          "enum": ["admin"]
+        },
+        "addedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["email", "role", "addedAt"]
+    }
+  },
+  "firestore": {
+    "/products/{productId}": {
+      "schema": { "$ref": "#/entities/Product" },
+      "description": "Public catalogue of available spectacles and sunglasses; full read/write for admins."
+    },
+    "/appointments/{appointmentId}": {
+      "schema": { "$ref": "#/entities/Appointment" },
+      "description": "Private eye testing appointment enquiries; public create-only, owner customer read-only of own linked bookings, admin full management."
+    },
+    "/enquiries/{enquiryId}": {
+      "schema": { "$ref": "#/entities/ContactEnquiry" },
+      "description": "Private general contact enquiries; public create-only, admin read/update/delete."
+    },
+    "/settings/{settingId}": {
+      "schema": { "$ref": "#/entities/StoreSettings" },
+      "description": "Configurable public store information (store doc ID); admin write-only."
+    },
+    "/customers/{userId}": {
+      "schema": { "$ref": "#/entities/CustomerProfile" },
+      "description": "Private customer profile documents; owner read/create/update (role locked to 'customer')."
+    },
+    "/customers/{userId}/wishlist/{productId}": {
+      "schema": { "$ref": "#/entities/WishlistItem" },
+      "description": "Private customer wishlist subcollection; strictly owner read/create/delete."
+    },
+    "/admins/{adminId}": {
+      "schema": { "$ref": "#/entities/AdminUser" },
+      "description": "Authorized admin UIDs; self-get or admin full management."
+    }
+  }
+}
